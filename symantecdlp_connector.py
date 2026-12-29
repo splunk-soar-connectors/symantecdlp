@@ -426,9 +426,9 @@ class SymantecDLPConnector(BaseConnector):
 
         match_iso8601 = re.compile(regex).match
         try:
-            if match_iso8601(date_timestamp) is not None:
-                return phantom.APP_SUCCESS
-            elif datetime.strptime(date_timestamp, "%Y-%m-%d"):
+            if match_iso8601(date_timestamp) is not None or datetime.strptime(
+                date_timestamp, "%Y-%m-%d"
+            ):
                 return phantom.APP_SUCCESS
         except Exception:
             return phantom.APP_ERROR

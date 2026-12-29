@@ -19,7 +19,6 @@ from phantom.app import CONTAINS_VALIDATORS
 
 from symantecdlp_consts import *
 
-
 container_common = {
     "description": "Container added by Phantom",
 }
