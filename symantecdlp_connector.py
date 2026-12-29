@@ -104,23 +104,33 @@ class SymantecDLPConnector(BaseConnector):
         self._verify = config[DLP_JSON_VERIFY_SERVER_CERT]
 
         self._severity = DLP_SEVERITY_DICT
-        self._report_id = self._validate_integers(self, config[DLP_JSON_REPORT_ID], DLP_JSON_REPORT_ID, True)
+        self._report_id = self._validate_integers(
+            self, config[DLP_JSON_REPORT_ID], DLP_JSON_REPORT_ID, True
+        )
         if self._report_id is None:
             return self.get_status()
 
-        self._poll_now_days = self._validate_integers(self, config.get(DLP_JSON_POLL_NOW_DAYS, 15), DLP_JSON_POLL_NOW_DAYS)
+        self._poll_now_days = self._validate_integers(
+            self, config.get(DLP_JSON_POLL_NOW_DAYS, 15), DLP_JSON_POLL_NOW_DAYS
+        )
         if self._poll_now_days is None:
             return self.get_status()
 
-        self._schedule_poll_days = self._validate_integers(self, config.get(DLP_JSON_SCHEDULED_POLL_DAYS, 10), DLP_JSON_SCHEDULED_POLL_DAYS)
+        self._schedule_poll_days = self._validate_integers(
+            self, config.get(DLP_JSON_SCHEDULED_POLL_DAYS, 10), DLP_JSON_SCHEDULED_POLL_DAYS
+        )
         if self._schedule_poll_days is None:
             return self.get_status()
 
-        self._max_containers = self._validate_integers(self, config.get("max_containers", 10), "max_containers")
+        self._max_containers = self._validate_integers(
+            self, config.get("max_containers", 10), "max_containers"
+        )
         if self._max_containers is None:
             return self.get_status()
 
-        self._base_url = "{}/ProtectManager/services/v2011/incidents?wsdl".format(config[DLP_JSON_URL].strip("/"))
+        self._base_url = "{}/ProtectManager/services/v2011/incidents?wsdl".format(
+            config[DLP_JSON_URL].strip("/")
+        )
         self._proxy = {}
         env_vars = config.get("_reserved_environment_variables", {})
         if "HTTP_PROXY" in env_vars:
@@ -129,7 +139,9 @@ class SymantecDLPConnector(BaseConnector):
             self._proxy["https"] = env_vars["HTTPS_PROXY"]["value"]
 
         self._session = requests.Session()
-        self._session.auth = SymantecAuth(config[DLP_JSON_USERNAME], config[DLP_JSON_PASSWORD], config[DLP_JSON_URL].strip("/"))
+        self._session.auth = SymantecAuth(
+            config[DLP_JSON_USERNAME], config[DLP_JSON_PASSWORD], config[DLP_JSON_URL].strip("/")
+        )
 
         if self._proxy:
             self._session.proxies.update(self._proxy)
@@ -155,7 +167,8 @@ class SymantecDLPConnector(BaseConnector):
 
         except Exception as e:
             return action_result.set_status(
-                phantom.APP_ERROR, f"Could not connect to the DLP API endpoint : {self._get_error_message_from_exception(e)}"
+                phantom.APP_ERROR,
+                f"Could not connect to the DLP API endpoint : {self._get_error_message_from_exception(e)}",
             )
 
     def _validate_integers(self, action_result, parameter, key, allow_zero=False):
@@ -169,20 +182,32 @@ class SymantecDLPConnector(BaseConnector):
         if parameter is not None:
             try:
                 if not float(parameter).is_integer():
-                    action_result.set_status(phantom.APP_ERROR, DLP_VALIDATE_INTEGER_MESSAGE.format(key=key))
+                    action_result.set_status(
+                        phantom.APP_ERROR, DLP_VALIDATE_INTEGER_MESSAGE.format(key=key)
+                    )
                     return None
                 parameter = int(parameter)
 
             except Exception as e:
-                self.debug_print(f"Exception occurred in _validate_integers: {self._get_error_message_from_exception(e)}")
-                action_result.set_status(phantom.APP_ERROR, DLP_VALIDATE_INTEGER_MESSAGE.format(key=key))
+                self.debug_print(
+                    f"Exception occurred in _validate_integers: {self._get_error_message_from_exception(e)}"
+                )
+                action_result.set_status(
+                    phantom.APP_ERROR, DLP_VALIDATE_INTEGER_MESSAGE.format(key=key)
+                )
                 return None
 
             if parameter < 0:
-                action_result.set_status(phantom.APP_ERROR, f"Please provide a valid non-negative integer value in the {key} parameter")
+                action_result.set_status(
+                    phantom.APP_ERROR,
+                    f"Please provide a valid non-negative integer value in the {key} parameter",
+                )
                 return None
             if not allow_zero and parameter == 0:
-                action_result.set_status(phantom.APP_ERROR, f"Please provide non-zero positive integer in {key} parameter")
+                action_result.set_status(
+                    phantom.APP_ERROR,
+                    f"Please provide non-zero positive integer in {key} parameter",
+                )
                 return None
 
         return parameter
@@ -247,7 +272,9 @@ class SymantecDLPConnector(BaseConnector):
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
             self.debug_print(f"Error occurred in test connectivity: {error_message}")
-            return action_result.set_status(phantom.APP_ERROR, f"Test Connectivity Failed: {error_message}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Test Connectivity Failed: {error_message}"
+            )
 
         self.save_progress("Test Connectivity Successful")
 
@@ -265,7 +292,9 @@ class SymantecDLPConnector(BaseConnector):
 
         # required field, even though it is not used by DLP
         batch_id = uuid.uuid4()
-        incident_id = self._validate_integers(action_result, param[DLP_JSON_INCIDENT_ID], DLP_JSON_INCIDENT_ID)
+        incident_id = self._validate_integers(
+            action_result, param[DLP_JSON_INCIDENT_ID], DLP_JSON_INCIDENT_ID
+        )
 
         if incident_id is None:
             return action_result.get_status()
@@ -302,22 +331,29 @@ class SymantecDLPConnector(BaseConnector):
                 custom_fields = json.loads(custom_fields)
             except Exception as e:
                 return action_result.set_status(
-                    phantom.APP_ERROR, f"custom_fields must be a JSON string.\r\nError: {self._get_error_message_from_exception(e)}"
+                    phantom.APP_ERROR,
+                    f"custom_fields must be a JSON string.\r\nError: {self._get_error_message_from_exception(e)}",
                 )
 
-            custom_fields = [{"name": key, "value": value} for key, value in list(custom_fields.items())]
+            custom_fields = [
+                {"name": key, "value": value} for key, value in list(custom_fields.items())
+            ]
 
             update_request["incidentAttributes"]["customAttribute"] = custom_fields
 
         if len(update_request["incidentAttributes"]) == 0:
             return action_result.set_status(
-                phantom.APP_ERROR, "Unable to update the incident. Please provide value in at least one parameter to update the incident."
+                phantom.APP_ERROR,
+                "Unable to update the incident. Please provide value in at least one parameter to update the incident.",
             )
 
         try:
             response = self._client.service.updateIncidents(update_request)
         except Exception as e:
-            return action_result.set_status(phantom.APP_ERROR, f"SOAP call to DLP failed : {self._get_error_message_from_exception(e)}")
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                f"SOAP call to DLP failed : {self._get_error_message_from_exception(e)}",
+            )
 
         if not response:
             return action_result.set_status(phantom.APP_ERROR, "Response was empty")
@@ -326,7 +362,8 @@ class SymantecDLPConnector(BaseConnector):
 
         if dict_response[0]["statusCode"] != "SUCCESS":
             return action_result.set_status(
-                phantom.APP_ERROR, "Unable to update the incident. Please check the value provided to update the incident."
+                phantom.APP_ERROR,
+                "Unable to update the incident. Please check the value provided to update the incident.",
             )
 
         action_result.update_data(dict_response)
@@ -342,7 +379,9 @@ class SymantecDLPConnector(BaseConnector):
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
-        report_id = self._validate_integers(action_result, param[DLP_JSON_REPORT_ID], DLP_JSON_REPORT_ID)
+        report_id = self._validate_integers(
+            action_result, param[DLP_JSON_REPORT_ID], DLP_JSON_REPORT_ID
+        )
 
         if report_id is None:
             return action_result.get_status()
@@ -351,7 +390,9 @@ class SymantecDLPConnector(BaseConnector):
 
         date_status = self._validate_date(creation_time_after)
         if not date_status:
-            return action_result.set_status(phantom.APP_ERROR, DLP_TIMESTAMP_VALIDATION_FAILED_MESSAGE)
+            return action_result.set_status(
+                phantom.APP_ERROR, DLP_TIMESTAMP_VALIDATION_FAILED_MESSAGE
+            )
 
         try:
             response = self._client.service.incidentList(report_id, creation_time_after)
@@ -407,33 +448,45 @@ class SymantecDLPConnector(BaseConnector):
         config = self.get_config()
         if param.get(DLP_JSON_INCIDENT_LONG_ID) is None and param.get(DLP_JSON_INCIDENT_ID) is None:
             return action_result.set_status(
-                phantom.APP_ERROR, "Please provide a value for at least one of the parameters incident_long_id or incident_id."
+                phantom.APP_ERROR,
+                "Please provide a value for at least one of the parameters incident_long_id or incident_id.",
             )
 
-        incident_long_id = self._validate_integers(action_result, param.get(DLP_JSON_INCIDENT_LONG_ID), DLP_JSON_INCIDENT_LONG_ID)
+        incident_long_id = self._validate_integers(
+            action_result, param.get(DLP_JSON_INCIDENT_LONG_ID), DLP_JSON_INCIDENT_LONG_ID
+        )
 
         if param.get(DLP_JSON_INCIDENT_LONG_ID) is not None and incident_long_id is None:
             return action_result.get_status()
 
-        incident_id = self._validate_integers(action_result, param.get(DLP_JSON_INCIDENT_ID), DLP_JSON_INCIDENT_ID)
+        incident_id = self._validate_integers(
+            action_result, param.get(DLP_JSON_INCIDENT_ID), DLP_JSON_INCIDENT_ID
+        )
 
         if param.get(DLP_JSON_INCIDENT_ID) is not None and incident_id is None:
             return action_result.get_status()
 
         if incident_long_id is not None and incident_id is not None:
             return action_result.set_status(
-                phantom.APP_ERROR, "Please specify only one of the following parameters: incident_long_id or incident_id."
+                phantom.APP_ERROR,
+                "Please specify only one of the following parameters: incident_long_id or incident_id.",
             )
 
         include_violations = param.get(DLP_JSON_INCLUDE_VIOLATIONS)
         include_history = param.get(DLP_JSON_INCLUDE_HISTORY)
         ret_val, incident_detail = self._get_incident_details(
-            action_result, incident_id, incident_long_id, config[DLP_JSON_EXTRACT_COMPONENTS], include_violations, include_history
+            action_result,
+            incident_id,
+            incident_long_id,
+            config[DLP_JSON_EXTRACT_COMPONENTS],
+            include_violations,
+            include_history,
         )
 
         if phantom.is_fail(ret_val):
             return action_result.set_status(
-                phantom.APP_ERROR, "Unable to fatch the incident. Please check the value provided to fatch the incident."
+                phantom.APP_ERROR,
+                "Unable to fatch the incident. Please check the value provided to fatch the incident.",
             )
         else:
             message = "The incident has been retrieved successfully"
@@ -457,7 +510,11 @@ class SymantecDLPConnector(BaseConnector):
         if isinstance(obj, datetime):
             return obj.strftime(DLP_TIME_FORMAT)
         elif isinstance(obj, str):
-            return "".join(character for character in obj if character != "\u0000" and unicodedata.category(character) != "Cf")
+            return "".join(
+                character
+                for character in obj
+                if character != "\u0000" and unicodedata.category(character) != "Cf"
+            )
         elif isinstance(obj, list):
             return [self._sanitize_dict(item) for item in obj]
         elif isinstance(obj, dict):
@@ -471,7 +528,15 @@ class SymantecDLPConnector(BaseConnector):
         response = self._sanitize_dict(response)
         return response
 
-    def _get_incident_details(self, action_result, incident_id, incident_long_id, extract_files, includeViolations, includeHistory):
+    def _get_incident_details(
+        self,
+        action_result,
+        incident_id,
+        incident_long_id,
+        extract_files,
+        includeViolations,
+        includeHistory,
+    ):
         binary_incident_id = incident_id
         kwargs = dict()
         if incident_long_id is not None:
@@ -480,13 +545,19 @@ class SymantecDLPConnector(BaseConnector):
         else:
             kwargs["incidentId"] = incident_id
         try:
-            response = self._client.service.incidentDetail(includeViolations=includeViolations, includeHistory=includeHistory, **kwargs)
+            response = self._client.service.incidentDetail(
+                includeViolations=includeViolations, includeHistory=includeHistory, **kwargs
+            )
         except Exception as e:
             message = f"SOAP call to DLP failed. {self._get_error_message_from_exception(e)}"
             return RetVal(action_result.set_status(phantom.APP_ERROR, message))
 
         if not response:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, "Incident response returned was empty or None"))
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, "Incident response returned was empty or None"
+                )
+            )
 
         resp_dict = self._zeep_to_dict(response)
 
@@ -494,11 +565,18 @@ class SymantecDLPConnector(BaseConnector):
             incident_details = resp_dict[0]
         except Exception as e:
             return RetVal(
-                action_result.set_status(phantom.APP_ERROR, f"Could not get incident details: {self._get_error_message_from_exception(e)}")
+                action_result.set_status(
+                    phantom.APP_ERROR,
+                    f"Could not get incident details: {self._get_error_message_from_exception(e)}",
+                )
             )
 
         if not incident_details:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, "Incident details returned were empty or None"))
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, "Incident details returned were empty or None"
+                )
+            )
 
         incident_type = response[0].incident.__class__.__name__
         incident_details["incidentType"] = incident_type
@@ -513,7 +591,11 @@ class SymantecDLPConnector(BaseConnector):
             return RetVal(action_result.set_status(phantom.APP_ERROR, message))
 
         if not response:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, "Got empty or None incident response for files"))
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, "Got empty or None incident response for files"
+                )
+            )
 
         resp_dict = self._zeep_to_dict(response)
 
@@ -533,7 +615,9 @@ class SymantecDLPConnector(BaseConnector):
 
         return contains
 
-    def _handle_file(self, curr_file, vault_ids, container_id, container_severity, artifact_id, is_last):
+    def _handle_file(
+        self, curr_file, vault_ids, container_id, container_severity, artifact_id, is_last
+    ):
         file_name = curr_file.get("file_name")
 
         local_file_path = curr_file["file_path"]
@@ -553,10 +637,15 @@ class SymantecDLPConnector(BaseConnector):
 
         try:
             success, message, vault_id = phantom_rules.vault_add(
-                file_location=local_file_path, container=container_id, file_name=file_name, metadata=vault_attach_dict
+                file_location=local_file_path,
+                container=container_id,
+                file_name=file_name,
+                metadata=vault_attach_dict,
             )
         except Exception as e:
-            self.debug_print(phantom.APP_ERR_FILE_ADD_TO_VAULT.format(self._get_error_message_from_exception(e)))
+            self.debug_print(
+                phantom.APP_ERR_FILE_ADD_TO_VAULT.format(self._get_error_message_from_exception(e))
+            )
             return phantom.APP_ERROR, phantom.APP_ERROR
 
         if not success:
@@ -586,7 +675,9 @@ class SymantecDLPConnector(BaseConnector):
             artifact["run_automation"] = True
 
         ret_val, status_string, artifact_id = self.save_artifact(artifact)
-        self.debug_print(f"save_artifact returns, value: {ret_val}, reason: {status_string}, id: {artifact_id}")
+        self.debug_print(
+            f"save_artifact returns, value: {ret_val}, reason: {status_string}, id: {artifact_id}"
+        )
 
         return phantom.APP_SUCCESS, ret_val
 
@@ -674,7 +765,9 @@ class SymantecDLPConnector(BaseConnector):
                 ret_val, message, container_id = self.save_container(container)
 
                 if phantom.is_fail(ret_val):
-                    message = "Failed to add Container for id: {}, error msg: {}".format(container["source_data_identifier"], message)
+                    message = "Failed to add Container for id: {}, error msg: {}".format(
+                        container["source_data_identifier"], message
+                    )
                     self.debug_print(message)
                     failed_incidents += 1
                     continue
@@ -698,11 +791,15 @@ class SymantecDLPConnector(BaseConnector):
                         continue
 
             except Exception as e:
-                self.debug_print(f"Handled Exception while saving container: {self._get_error_message_from_exception(e)}")
+                self.debug_print(
+                    f"Handled Exception while saving container: {self._get_error_message_from_exception(e)}"
+                )
                 failed_incidents += 1
                 continue
 
-            self.debug_print(f"save_container returns, value: {ret_val}, reason: {message}, id: {container_id}")
+            self.debug_print(
+                f"save_container returns, value: {ret_val}, reason: {message}, id: {container_id}"
+            )
 
             vault_ids = list()
             len_files = len(files)
@@ -712,7 +809,9 @@ class SymantecDLPConnector(BaseConnector):
             for curr_file in files:
                 count += 1
                 is_last = count == len_artifacts + len_files
-                ret_val, added_to_vault = self._handle_file(curr_file, vault_ids, container_id, container_severity, count, is_last)
+                ret_val, added_to_vault = self._handle_file(
+                    curr_file, vault_ids, container_id, container_severity, count, is_last
+                )
                 if is_last and not phantom.is_fail(ret_val) and not phantom.is_fail(added_to_vault):
                     trigger_saved = True
 
@@ -726,7 +825,9 @@ class SymantecDLPConnector(BaseConnector):
                 self._set_sdi(count + 1, artifact)
                 artifact["run_automation"] = True
                 ret_val, status_string, artifact_id = self.save_artifact(artifact)
-                self.debug_print(f"fallback trigger save_artifact returns, value: {ret_val}, reason: {status_string}, id: {artifact_id}")
+                self.debug_print(
+                    f"fallback trigger save_artifact returns, value: {ret_val}, reason: {status_string}, id: {artifact_id}"
+                )
 
         return failed_incidents
 
@@ -771,17 +872,24 @@ class SymantecDLPConnector(BaseConnector):
             try:
                 self._custom_severity = json.loads(config.get("custom_severity"))
                 self._custom_severity = {
-                    dlp_severity.lower(): phantom_severity for dlp_severity, phantom_severity in self._custom_severity.items()
+                    dlp_severity.lower(): phantom_severity
+                    for dlp_severity, phantom_severity in self._custom_severity.items()
                 }
             except Exception as e:
                 error_message = self._get_error_message_from_exception(e)
                 self.debug_print(f"Error occurred while loading the json: {error_message}")
-                return action_result.set_status(phantom.APP_ERROR, "Please provide a valid JSON in custom severity parameter")
+                return action_result.set_status(
+                    phantom.APP_ERROR, "Please provide a valid JSON in custom severity parameter"
+                )
 
             self._severity.update(self._custom_severity)
         # Get the maximum number of incidents that we can pull, same as container count
         if self.is_poll_now():
-            max_containers = self._validate_integers(action_result, param[phantom.APP_JSON_CONTAINER_COUNT], phantom.APP_JSON_CONTAINER_COUNT)
+            max_containers = self._validate_integers(
+                action_result,
+                param[phantom.APP_JSON_CONTAINER_COUNT],
+                phantom.APP_JSON_CONTAINER_COUNT,
+            )
             if max_containers is None:
                 return action_result.get_status()
         else:
@@ -816,7 +924,12 @@ class SymantecDLPConnector(BaseConnector):
 
         for curr_incident_id in incident_ids:
             ret_val, incident_detail = self._get_incident_details(
-                action_result, curr_incident_id, curr_incident_id, config[DLP_JSON_EXTRACT_COMPONENTS], True, True
+                action_result,
+                curr_incident_id,
+                curr_incident_id,
+                config[DLP_JSON_EXTRACT_COMPONENTS],
+                True,
+                True,
             )
 
             if phantom.is_fail(ret_val):
@@ -824,7 +937,10 @@ class SymantecDLPConnector(BaseConnector):
 
             self._cleanse_key_names(incident_detail)
 
-            if not self.is_poll_now() and int(incident_detail["incident"]["incidentId"]) <= last_inc_id:
+            if (
+                not self.is_poll_now()
+                and int(incident_detail["incident"]["incidentId"]) <= last_inc_id
+            ):
                 continue
 
             incident_count += 1
@@ -840,9 +956,12 @@ class SymantecDLPConnector(BaseConnector):
         try:
             results = pi.parse_incidents(queried_incident_details, self)
         except Exception as e:
-            self.debug_print(f"The incidents parser script threw an exception : {self._get_error_message_from_exception(e)}")
+            self.debug_print(
+                f"The incidents parser script threw an exception : {self._get_error_message_from_exception(e)}"
+            )
             return action_result.set_status(
-                phantom.APP_ERROR, "The incident parser script ran into an error, please see the logs for the complete stack trace"
+                phantom.APP_ERROR,
+                "The incident parser script ran into an error, please see the logs for the complete stack trace",
             )
 
         no_of_containers = len(results)
@@ -852,7 +971,10 @@ class SymantecDLPConnector(BaseConnector):
         failed_incidents = self._parse_results(action_result, param, results)
 
         if failed_incidents:
-            return action_result.set_status(phantom.APP_ERROR, f"{failed_incidents} incident(s) failed to ingest; checkpoint not advanced")
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                f"{failed_incidents} incident(s) failed to ingest; checkpoint not advanced",
+            )
 
         if not self.is_poll_now():
             self._state[DLP_JSON_LAST_DATE_TIME] = candidate_last_date_time
@@ -893,7 +1015,9 @@ if __name__ == "__main__":
     argparser.add_argument("input_test_json", help="Input Test JSON file")
     argparser.add_argument("-u", "--username", help="username", required=False)
     argparser.add_argument("-p", "--password", help="password", required=False)
-    argparser.add_argument("-v", "--verify", action="store_true", help="verify", required=False, default=False)
+    argparser.add_argument(
+        "-v", "--verify", action="store_true", help="verify", required=False, default=False
+    )
 
     args = argparser.parse_args()
     session_id = None

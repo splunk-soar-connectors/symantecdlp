@@ -24,7 +24,12 @@ container_common = {
     "description": "Container added by Phantom",
 }
 
-artifact_common = {"label": "incident", "type": "network", "run_automation": False, "description": "Artifact added by Phantom DLP App"}
+artifact_common = {
+    "label": "incident",
+    "type": "network",
+    "run_automation": False,
+    "description": "Artifact added by Phantom DLP App",
+}
 
 
 def determine_contains(value):
@@ -353,7 +358,9 @@ def parse_discover_dropbox_crawler_incident(incident, container, artifact):
 
 def parse_discover_endpoint_file_system_incident(incident, container, artifact):
     artifact["name"] = "Endpoint File System Activity Info"
-    container["name"] = "Endpoint File System Activity at {}".format(incident["incidentCreationDate"])
+    container["name"] = "Endpoint File System Activity at {}".format(
+        incident["incidentCreationDate"]
+    )
 
     return True
 
@@ -627,7 +634,9 @@ def parse_incidents(incidents, base_connector):
         container.update(container_common)
 
         if "severity" in curr_incident.get("incident", []):
-            container["severity"] = curr_incident.get("incident", {}).get("severity", "medium").lower()
+            container["severity"] = (
+                curr_incident.get("incident", {}).get("severity", "medium").lower()
+            )
             if container["severity"] in base_connector._severity.keys():
                 container["severity"] = base_connector._severity[container["severity"]]
             else:
@@ -660,7 +669,9 @@ def parse_incidents(incidents, base_connector):
             if not content:
                 continue
 
-            _file_desc, file_path = tempfile.mkstemp(suffix=".comp", prefix="app_dlp", dir="/vault/tmp/")
+            _file_desc, file_path = tempfile.mkstemp(
+                suffix=".comp", prefix="app_dlp", dir="/vault/tmp/"
+            )
 
             file_name = component.get("name")
             if not file_name:
