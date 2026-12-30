@@ -17,7 +17,7 @@ import tempfile
 
 from phantom.app import CONTAINS_VALIDATORS
 
-from symantecdlp_consts import *
+import symantecdlp_consts as consts
 
 container_common = {
     "description": "Container added by Phantom",
@@ -639,7 +639,9 @@ def parse_incidents(incidents, base_connector):
             if container["severity"] in base_connector._severity.keys():
                 container["severity"] = base_connector._severity[container["severity"]]
             else:
-                base_connector.debug_print(DLP_UNKNOWN_SEVERITY.format(key=container["severity"]))
+                base_connector.debug_print(
+                    consts.DLP_UNKNOWN_SEVERITY.format(key=container["severity"])
+                )
                 container["severity"] = "medium"
 
         cef = {}

@@ -36,7 +36,7 @@ from zeep import Client, Settings, helpers
 from zeep.transports import Transport
 
 import parse_incidents as pi
-from symantecdlp_consts import *
+import symantecdlp_consts as consts
 
 
 class RetVal(tuple):
@@ -101,23 +101,25 @@ class SymantecDLPConnector(BaseConnector):
     def initialize(self):
         config = self.get_config()
         self._state = self.load_state()
-        self._verify = config[DLP_JSON_VERIFY_SERVER_CERT]
+        self._verify = config[consts.DLP_JSON_VERIFY_SERVER_CERT]
 
-        self._severity = DLP_SEVERITY_DICT
+        self._severity = consts.DLP_SEVERITY_DICT
         self._report_id = self._validate_integers(
-            self, config[DLP_JSON_REPORT_ID], DLP_JSON_REPORT_ID, True
+            self, config[consts.DLP_JSON_REPORT_ID], consts.DLP_JSON_REPORT_ID, True
         )
         if self._report_id is None:
             return self.get_status()
 
         self._poll_now_days = self._validate_integers(
-            self, config.get(DLP_JSON_POLL_NOW_DAYS, 15), DLP_JSON_POLL_NOW_DAYS
+            self, config.get(consts.DLP_JSON_POLL_NOW_DAYS, 15), consts.DLP_JSON_POLL_NOW_DAYS
         )
         if self._poll_now_days is None:
             return self.get_status()
 
         self._schedule_poll_days = self._validate_integers(
-            self, config.get(DLP_JSON_SCHEDULED_POLL_DAYS, 10), DLP_JSON_SCHEDULED_POLL_DAYS
+            self,
+            config.get(consts.DLP_JSON_SCHEDULED_POLL_DAYS, 10),
+            consts.DLP_JSON_SCHEDULED_POLL_DAYS,
         )
         if self._schedule_poll_days is None:
             return self.get_status()
@@ -129,7 +131,7 @@ class SymantecDLPConnector(BaseConnector):
             return self.get_status()
 
         self._base_url = "{}/ProtectManager/services/v2011/incidents?wsdl".format(
-            config[DLP_JSON_URL].strip("/")
+            config[consts.DLP_JSON_URL].strip("/")
         )
         self._proxy = {}
         env_vars = config.get("_reserved_environment_variables", {})
@@ -140,7 +142,9 @@ class SymantecDLPConnector(BaseConnector):
 
         self._session = requests.Session()
         self._session.auth = SymantecAuth(
-            config[DLP_JSON_USERNAME], config[DLP_JSON_PASSWORD], config[DLP_JSON_URL].strip("/")
+            config[consts.DLP_JSON_USERNAME],
+            config[consts.DLP_JSON_PASSWORD],
+            config[consts.DLP_JSON_URL].strip("/"),
         )
 
         if self._proxy:
@@ -183,7 +187,7 @@ class SymantecDLPConnector(BaseConnector):
             try:
                 if not float(parameter).is_integer():
                     action_result.set_status(
-                        phantom.APP_ERROR, DLP_VALIDATE_INTEGER_MESSAGE.format(key=key)
+                        phantom.APP_ERROR, consts.DLP_VALIDATE_INTEGER_MESSAGE.format(key=key)
                     )
                     return None
                 parameter = int(parameter)
@@ -193,7 +197,7 @@ class SymantecDLPConnector(BaseConnector):
                     f"Exception occurred in _validate_integers: {self._get_error_message_from_exception(e)}"
                 )
                 action_result.set_status(
-                    phantom.APP_ERROR, DLP_VALIDATE_INTEGER_MESSAGE.format(key=key)
+                    phantom.APP_ERROR, consts.DLP_VALIDATE_INTEGER_MESSAGE.format(key=key)
                 )
                 return None
 
@@ -218,15 +222,15 @@ class SymantecDLPConnector(BaseConnector):
         :return: error message
         """
 
-        error_message = DLP_ERROR_MESSAGE
-        error_code = DLP_ERROR_CODE_MESSAGE
+        error_message = consts.DLP_ERROR_MESSAGE
+        error_code = consts.DLP_ERROR_CODE_MESSAGE
         try:
             if hasattr(e, "args"):
                 if len(e.args) > 1:
                     error_code = e.args[0]
                     error_message = e.args[1]
                 elif len(e.args) == 1:
-                    error_code = DLP_ERROR_CODE_MESSAGE
+                    error_code = consts.DLP_ERROR_CODE_MESSAGE
                     error_message = e.args[0]
         except:
             pass
@@ -293,19 +297,19 @@ class SymantecDLPConnector(BaseConnector):
         # required field, even though it is not used by DLP
         batch_id = uuid.uuid4()
         incident_id = self._validate_integers(
-            action_result, param[DLP_JSON_INCIDENT_ID], DLP_JSON_INCIDENT_ID
+            action_result, param[consts.DLP_JSON_INCIDENT_ID], consts.DLP_JSON_INCIDENT_ID
         )
 
         if incident_id is None:
             return action_result.get_status()
 
-        status = param.get(DLP_JSON_STATUS)
-        severity = param.get(DLP_JSON_SEVERITY)
-        note = param.get(DLP_JSON_NOTE)
+        status = param.get(consts.DLP_JSON_STATUS)
+        severity = param.get(consts.DLP_JSON_SEVERITY)
+        note = param.get(consts.DLP_JSON_NOTE)
         now_date = str(datetime.now())
-        custom_fields = param.get(DLP_JSON_CUSTOM_FIELDS)
-        remediation_status = param.get(DLP_JSON_REMEDIATION_STATUS)
-        remediation_location = param.get(DLP_JSON_REMEDIATION_LOCATION)
+        custom_fields = param.get(consts.DLP_JSON_CUSTOM_FIELDS)
+        remediation_status = param.get(consts.DLP_JSON_REMEDIATION_STATUS)
+        remediation_location = param.get(consts.DLP_JSON_REMEDIATION_LOCATION)
 
         update_request = {"batchId": batch_id, "incidentId": incident_id, "incidentAttributes": {}}
 
@@ -380,18 +384,18 @@ class SymantecDLPConnector(BaseConnector):
             return action_result.get_status()
 
         report_id = self._validate_integers(
-            action_result, param[DLP_JSON_REPORT_ID], DLP_JSON_REPORT_ID
+            action_result, param[consts.DLP_JSON_REPORT_ID], consts.DLP_JSON_REPORT_ID
         )
 
         if report_id is None:
             return action_result.get_status()
 
-        creation_time_after = param[DLP_JSON_CREATION_TIME]
+        creation_time_after = param[consts.DLP_JSON_CREATION_TIME]
 
         date_status = self._validate_date(creation_time_after)
         if not date_status:
             return action_result.set_status(
-                phantom.APP_ERROR, DLP_TIMESTAMP_VALIDATION_FAILED_MESSAGE
+                phantom.APP_ERROR, consts.DLP_TIMESTAMP_VALIDATION_FAILED_MESSAGE
             )
 
         try:
@@ -405,10 +409,10 @@ class SymantecDLPConnector(BaseConnector):
 
         for incident_id in incident_ids:
             data = action_result.add_data({})
-            data[DLP_JSON_INCIDENT_ID] = incident_id
+            data[consts.DLP_JSON_INCIDENT_ID] = incident_id
 
         summary = action_result.update_summary({})
-        summary[DLP_JSON_TOTAL_INCIDENTS] = action_result.get_data_size()
+        summary[consts.DLP_JSON_TOTAL_INCIDENTS] = action_result.get_data_size()
 
         return action_result.set_status(phantom.APP_SUCCESS)
 
@@ -446,24 +450,29 @@ class SymantecDLPConnector(BaseConnector):
             return action_result.get_status()
 
         config = self.get_config()
-        if param.get(DLP_JSON_INCIDENT_LONG_ID) is None and param.get(DLP_JSON_INCIDENT_ID) is None:
+        if (
+            param.get(consts.DLP_JSON_INCIDENT_LONG_ID) is None
+            and param.get(consts.DLP_JSON_INCIDENT_ID) is None
+        ):
             return action_result.set_status(
                 phantom.APP_ERROR,
                 "Please provide a value for at least one of the parameters incident_long_id or incident_id.",
             )
 
         incident_long_id = self._validate_integers(
-            action_result, param.get(DLP_JSON_INCIDENT_LONG_ID), DLP_JSON_INCIDENT_LONG_ID
+            action_result,
+            param.get(consts.DLP_JSON_INCIDENT_LONG_ID),
+            consts.DLP_JSON_INCIDENT_LONG_ID,
         )
 
-        if param.get(DLP_JSON_INCIDENT_LONG_ID) is not None and incident_long_id is None:
+        if param.get(consts.DLP_JSON_INCIDENT_LONG_ID) is not None and incident_long_id is None:
             return action_result.get_status()
 
         incident_id = self._validate_integers(
-            action_result, param.get(DLP_JSON_INCIDENT_ID), DLP_JSON_INCIDENT_ID
+            action_result, param.get(consts.DLP_JSON_INCIDENT_ID), consts.DLP_JSON_INCIDENT_ID
         )
 
-        if param.get(DLP_JSON_INCIDENT_ID) is not None and incident_id is None:
+        if param.get(consts.DLP_JSON_INCIDENT_ID) is not None and incident_id is None:
             return action_result.get_status()
 
         if incident_long_id is not None and incident_id is not None:
@@ -472,13 +481,13 @@ class SymantecDLPConnector(BaseConnector):
                 "Please specify only one of the following parameters: incident_long_id or incident_id.",
             )
 
-        include_violations = param.get(DLP_JSON_INCLUDE_VIOLATIONS)
-        include_history = param.get(DLP_JSON_INCLUDE_HISTORY)
+        include_violations = param.get(consts.DLP_JSON_INCLUDE_VIOLATIONS)
+        include_history = param.get(consts.DLP_JSON_INCLUDE_HISTORY)
         ret_val, incident_detail = self._get_incident_details(
             action_result,
             incident_id,
             incident_long_id,
-            config[DLP_JSON_EXTRACT_COMPONENTS],
+            config[consts.DLP_JSON_EXTRACT_COMPONENTS],
             include_violations,
             include_history,
         )
@@ -508,7 +517,7 @@ class SymantecDLPConnector(BaseConnector):
 
     def _sanitize_dict(self, obj):
         if isinstance(obj, datetime):
-            return obj.strftime(DLP_TIME_FORMAT)
+            return obj.strftime(consts.DLP_TIME_FORMAT)
         elif isinstance(obj, str):
             return "".join(
                 character
@@ -834,7 +843,7 @@ class SymantecDLPConnector(BaseConnector):
     def _get_time_string(self):
         # function to separate on poll and poll now
         config = self.get_config()
-        last_time = self._state.get(DLP_JSON_LAST_DATE_TIME)
+        last_time = self._state.get(consts.DLP_JSON_LAST_DATE_TIME)
 
         if self.is_poll_now():
             dt_diff = datetime.utcnow() - timedelta(days=self._poll_now_days)
@@ -847,14 +856,14 @@ class SymantecDLPConnector(BaseConnector):
             dt_diff = datetime.utcnow() - timedelta(days=self._schedule_poll_days)
 
         # get the device timezone
-        device_tz_sting = config[DLP_JSON_TIMEZONE]
+        device_tz_sting = config[consts.DLP_JSON_TIMEZONE]
         to_tz = timezone(device_tz_sting)
 
         # convert datetime to device timezone
         dt_diff = dt_diff.replace(tzinfo=utc)
         to_dt = to_tz.normalize(dt_diff.astimezone(to_tz))
 
-        time_str = to_dt.strftime(DLP_TIME_FORMAT)
+        time_str = to_dt.strftime(consts.DLP_TIME_FORMAT)
 
         # DLP is weird and wants a colon in the timezone value
         return f"{time_str[:-2]}:{time_str[-2:]}"
@@ -920,14 +929,14 @@ class SymantecDLPConnector(BaseConnector):
         incident_count = 0
         queried_incident_details = []
         incident_ids.sort()
-        last_inc_id = self._state.get(DLP_JSON_LAST_INCIDENT_ID, -1)
+        last_inc_id = self._state.get(consts.DLP_JSON_LAST_INCIDENT_ID, -1)
 
         for curr_incident_id in incident_ids:
             ret_val, incident_detail = self._get_incident_details(
                 action_result,
                 curr_incident_id,
                 curr_incident_id,
-                config[DLP_JSON_EXTRACT_COMPONENTS],
+                config[consts.DLP_JSON_EXTRACT_COMPONENTS],
                 True,
                 True,
             )
@@ -977,8 +986,8 @@ class SymantecDLPConnector(BaseConnector):
             )
 
         if not self.is_poll_now():
-            self._state[DLP_JSON_LAST_DATE_TIME] = candidate_last_date_time
-            self._state[DLP_JSON_LAST_INCIDENT_ID] = candidate_last_incident_id
+            self._state[consts.DLP_JSON_LAST_DATE_TIME] = candidate_last_date_time
+            self._state[consts.DLP_JSON_LAST_INCIDENT_ID] = candidate_last_incident_id
 
         # blank line to update the last status message
         self.send_progress("")
