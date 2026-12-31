@@ -655,7 +655,7 @@ def parse_incidents(incidents, base_connector):
             artifact.update(artifact_common)
             artifacts.append(artifact)
 
-        ret_val = parse_incident(incident_type, curr_incident["incident"], container, artifacts)
+        _ret_val = parse_incident(incident_type, curr_incident["incident"], container, artifacts)
 
         files = []
 
