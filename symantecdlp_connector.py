@@ -232,7 +232,7 @@ class SymantecDLPConnector(BaseConnector):
                 elif len(e.args) == 1:
                     error_code = consts.DLP_ERROR_CODE_MESSAGE
                     error_message = e.args[0]
-        except:
+        except BaseException:
             pass
 
         return f"Error Code: {error_code}. Error Message: {error_message}"
