@@ -1,4 +1,4 @@
-# File: symantecdlp_connector.py
+# This source file is symantecdlp_connector.py.
 #
 # Copyright (c) 2018-2026 Splunk Inc.
 #
@@ -329,8 +329,7 @@ class SymantecDLPConnector(BaseConnector):
             update_request["incidentAttributes"]["remediationLocation"] = remediation_location
 
         if custom_fields:
-            # should be JSON string
-            # {'name': value}
+            # Use a JSON object encoded as a string, for example `{"name": "value"}`.
             try:
                 custom_fields = json.loads(custom_fields)
             except Exception as e:
@@ -1013,11 +1012,8 @@ class SymantecDLPConnector(BaseConnector):
 
 
 if __name__ == "__main__":
-    # import pudb
     import argparse
     import sys
-
-    # pudb.set_trace()
 
     argparser = argparse.ArgumentParser()
 
